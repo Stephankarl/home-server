@@ -1,0 +1,51 @@
+networks:
+  default:
+    driver: bridge
+  socket_proxy:
+    name: socket_proxy
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.91.0/24
+  t3_proxy:
+    name: t3_proxy
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.90.0/24
+
+########################### SECRETS
+secrets:
+  basic_auth_credentials:
+    file: $SERVERDIR/secrets/basic_auth_credentials
+  cf_dns_api_token:
+    file: $SERVERDIR/secrets/cf_dns_api_token
+ 
+include:
+  ########################### SERVICES
+  # PREFIX hs = Home Server
+  # HOSTNAME=hs - defined in .env
+
+  # CORE
+  - compose/socket-proxy.yml
+  - compose/traefik.yml
+  - compose/portainer.yml
+
+  # DASHBOARDS
+  - compose/homepage.yml
+
+  # NETWORKING
+  - compose/nebula-sync.yml
+
+  # PASSWORD MANAGER
+  - compose/vaultwarden.yml
+
+  #N8N
+  - compose/n8n.yml
+
+
+  
+
+ 
+
+  

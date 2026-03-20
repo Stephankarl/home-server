@@ -1,0 +1,22 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      DOMAIN: "https://vw.karlhangar.com"
+    volumes:
+      - $SERVERDIR/appdata/vaultwarden/:/data/
+    ports:
+      - 5588:80
+    labels:
+      # Enable Traefik
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.vaultwarden-rtr.entrypoints=websecure"
+      - "traefik.http.routers.vaultwarden.rule=Host(`vw.$DOMAINNAME_HS`)"
+      # Middlewares
+      - "traefik.http.routers.vaultwarden-rtr.middlewares=chain-no-auth@file"
+      # HTTP Services
+      - "traefik.http.routers.vaultwarden-rtr.service=vaultwarden-svc"
+      - "traefik.http.services.vaultwarden-svc.loadbalancer.server.port=5588"
